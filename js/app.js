@@ -658,81 +658,190 @@
     );
   }
 
+  function getConfidenceLabel(cf) {
+    const val = Number(cf);
+    if (val >= 0.95) {
+      return "Sangat Yakin (100%)";
+    }
+    if (val >= 0.65) {
+      return "Yakin (70%)";
+    }
+    if (val >= 0.35) {
+      return "Kurang Yakin (40%)";
+    }
+    return "Tidak (0%)";
+  }
+
+  function buildTicketCode(res) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    const topId = res.kesimpulan_akhir.length > 0 ? res.kesimpulan_akhir[0].id : "OK";
+    return "TKT-" + y + m + d + "-" + topId;
+  }
+
+  function getTriggeringFactsForConclusion(conclusion, workingMemory) {
+    const factIds = new Set();
+    (conclusion.related_trace || []).forEach(function (entry) {
+      (entry.premis_if || []).forEach(function (pid) {
+        if (pid.startsWith("F") && (workingMemory[pid] || 0) > 0) {
+          factIds.add(pid);
+        }
+      });
+    });
+    return Array.from(factIds).sort().map(function (fid) {
+      return {
+        id: fid,
+        nama: getSymbolName(fid),
+        cf: workingMemory[fid]
+      };
+    });
+  }
+
   function renderPrintReport(res, answeredCount, totalFacts) {
     const isDev = state.role === "developer";
     const portalLabel = state.portalName.trim() || "Portal Web OPD";
-    const urlLabel = state.portalUrl.trim() || "-";
+    const urlLabel = state.portalUrl.trim() || "(Belum diisi)";
+    const ticketCode = buildTicketCode(res);
+    const hasRisks = res.kesimpulan_akhir.length > 0;
+    const topRisk = hasRisks ? res.kesimpulan_akhir[0] : null;
+    const urgencyLabel = !hasRisks
+      ? "RENDAH · PEMANTAUAN RUTIN"
+      : topRisk.tingkat_risiko === "KRITIS"
+        ? "KRITIS · TANGANI SEGERA (< 24 JAM)"
+        : "TINGGI · PRIORITAS PERBAIKAN";
 
     return (
-      '<div class="hidden print-only space-y-5 text-slate-900">' +
+      '<div class="hidden print-only space-y-4 text-slate-900 text-xs">' +
         '<div class="border-b-2 border-slate-900 pb-3 flex items-start justify-between gap-4">' +
           "<div>" +
-            '<div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Self-Assessment OWASP · Portal Web OPD</div>' +
-            '<h1 class="text-xl font-extrabold mt-0.5">Laporan Skrining Mandiri Keamanan Portal Web</h1>' +
+            '<div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Tiket Eskalasi Keamanan Portal Web OPD · OWASP</div>' +
+            '<h1 class="text-lg font-extrabold mt-0.5">Tiket Tindak Lanjut Kerentanan Portal</h1>' +
           "</div>" +
-          '<div class="text-right text-[11px] text-slate-600">' +
-            "<div>" + escapeHtml(state.resultTimestamp) + "</div>" +
-            "<div>Mode: " + (isDev ? "Developer / Tim IT" : "Non-Developer / OPD") + "</div>" +
+          '<div class="text-right text-[11px] space-y-0.5">' +
+            '<div class="font-mono font-extrabold text-slate-900">' + escapeHtml(ticketCode) + "</div>" +
+            '<div class="text-slate-600">' + escapeHtml(state.resultTimestamp) + "</div>" +
+            '<div class="font-bold ' + (!hasRisks ? "text-emerald-800" : topRisk.tingkat_risiko === "KRITIS" ? "text-rose-700" : "text-amber-700") + '">' + urgencyLabel + "</div>" +
           "</div>" +
         "</div>" +
 
-        '<div class="grid grid-cols-3 gap-3 text-xs border border-slate-300 rounded-lg p-3">' +
-          '<div><div class="text-[10px] uppercase text-slate-500 font-bold">Instansi / OPD</div><div class="font-bold mt-0.5">' + escapeHtml(portalLabel) + "</div></div>" +
-          '<div><div class="text-[10px] uppercase text-slate-500 font-bold">Alamat Portal</div><div class="font-mono mt-0.5">' + escapeHtml(urlLabel) + "</div></div>" +
-          '<div><div class="text-[10px] uppercase text-slate-500 font-bold">Cakupan Pemeriksaan</div><div class="font-bold mt-0.5">' + answeredCount + " / " + totalFacts + " gejala · " + res.kesimpulan_akhir.length + " risiko terpicu</div></div>" +
+        '<div class="grid grid-cols-4 gap-3 text-[11px] border border-slate-300 rounded-lg p-3 bg-slate-50">' +
+          '<div><div class="text-[9px] uppercase text-slate-500 font-bold">Instansi / OPD</div><div class="font-bold mt-0.5">' + escapeHtml(portalLabel) + "</div></div>" +
+          '<div><div class="text-[9px] uppercase text-slate-500 font-bold">Alamat Portal</div><div class="font-mono mt-0.5 break-all">' + escapeHtml(urlLabel) + "</div></div>" +
+          '<div><div class="text-[9px] uppercase text-slate-500 font-bold">Pelapor (Mode)</div><div class="font-bold mt-0.5">' + (isDev ? "Tim IT / Developer" : "Operator OPD") + "</div></div>" +
+          '<div><div class="text-[9px] uppercase text-slate-500 font-bold">Ringkasan Temuan</div><div class="font-bold mt-0.5">' + res.active_facts.length + " gejala · " + res.kesimpulan_akhir.length + " risiko</div></div>" +
         "</div>" +
 
-        (res.kesimpulan_akhir.length === 0
-          ? '<div class="border border-emerald-400 rounded-lg p-4 text-sm">' +
-              '<div class="font-bold">Tidak ditemukan indikasi kerentanan prioritas berdasarkan skrining mandiri awal.</div>' +
-              (answeredCount < totalFacts
-                ? '<div class="text-xs text-slate-600 mt-1">Catatan: Baru ' + answeredCount + " dari " + totalFacts + " gejala yang diperiksa.</div>"
-                : "") +
-            "</div>"
-          : '<div class="space-y-3">' +
-              '<h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Prioritas Kerentanan &amp; Rekomendasi Mitigasi</h2>' +
-              res.kesimpulan_akhir.map(function (item, idx) {
-                const saranList = isDev ? item.saran_dev : item.saran_non_dev;
+        '<div class="space-y-1.5 print-avoid-break">' +
+          '<h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-800">1. Kondisi Rentan yang Dilaporkan (Berdasarkan Inputan)</h2>' +
+          (res.active_facts.length === 0
+            ? '<div class="border border-slate-300 rounded-lg p-2.5 text-[11px] text-slate-600">Tidak ada kondisi rentan yang dilaporkan dari ' + answeredCount + "/" + totalFacts + " pemeriksaan.</div>"
+            : '<table class="w-full text-left border-collapse text-[11px] border border-slate-300">' +
+                '<thead class="bg-slate-100">' +
+                  "<tr>" +
+                    '<th class="border border-slate-300 px-2 py-1.5 w-14">Kode</th>' +
+                    '<th class="border border-slate-300 px-2 py-1.5 w-36">Kategori</th>' +
+                    '<th class="border border-slate-300 px-2 py-1.5">Kondisi Ditemukan di Portal</th>' +
+                    '<th class="border border-slate-300 px-2 py-1.5 w-36">Keyakinan Pelapor</th>' +
+                  "</tr>" +
+                "</thead>" +
+                "<tbody>" +
+                  res.active_facts.map(function (f) {
+                    return (
+                      "<tr>" +
+                        '<td class="border border-slate-300 px-2 py-1 font-mono font-bold">' + escapeHtml(f.id_fakta) + "</td>" +
+                        '<td class="border border-slate-300 px-2 py-1 text-slate-600">' + escapeHtml(f.kategori) + "</td>" +
+                        '<td class="border border-slate-300 px-2 py-1 font-medium">' + escapeHtml(f.nama) + "</td>" +
+                        '<td class="border border-slate-300 px-2 py-1 font-mono">' + escapeHtml(getConfidenceLabel(f.cf)) + "</td>" +
+                      "</tr>"
+                    );
+                  }).join("") +
+                "</tbody>" +
+              "</table>") +
+        "</div>" +
+
+        '<div class="space-y-2.5">' +
+          '<h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-800">2. Poin Tiket Perbaikan &amp; Tindakan yang Harus Dilakukan</h2>' +
+          (!hasRisks
+            ? '<div class="border border-emerald-400 rounded-lg p-3.5 text-xs">' +
+                '<div class="font-bold">Tidak ditemukan indikasi kerentanan prioritas berdasarkan skrining mandiri awal.</div>' +
+                '<div class="text-[11px] text-slate-600 mt-1">Tidak diperlukan tiket perbaikan darurat. Lanjutkan pembaruan berkala dan pemantauan integritas portal.</div>' +
+              "</div>"
+            : res.kesimpulan_akhir.map(function (item, idx) {
+                const triggers = getTriggeringFactsForConclusion(item, res.working_memory);
                 return (
-                  '<div class="border border-slate-300 rounded-lg p-3.5 space-y-2 print-avoid-break">' +
-                    '<div class="flex items-start justify-between gap-2">' +
+                  '<div class="border border-slate-400 rounded-lg overflow-hidden print-avoid-break">' +
+                    '<div class="bg-slate-100 border-b border-slate-300 px-3 py-2 flex items-start justify-between gap-2">' +
                       "<div>" +
-                        '<div class="text-xs font-bold">#' + (idx + 1) + " [" + escapeHtml(item.tingkat_risiko) + "] " + escapeHtml(item.id) + " — " + escapeHtml(item.nama) + "</div>" +
-                        '<div class="text-[10px] text-slate-500">' + escapeHtml(item.referensi_owasp) + "</div>" +
+                        '<div class="font-bold text-xs">TIKET #' + (idx + 1) + " · [" + escapeHtml(item.tingkat_risiko) + "] " + escapeHtml(item.id) + " — " + escapeHtml(item.nama) + "</div>" +
+                        '<div class="text-[10px] text-slate-600">' + escapeHtml(item.referensi_owasp) + "</div>" +
                       "</div>" +
-                      '<div class="font-mono text-sm font-extrabold">' + formatPercent(item.cf) + "</div>" +
+                      '<div class="text-right shrink-0">' +
+                        '<div class="font-mono text-sm font-extrabold">' + formatPercent(item.cf) + "</div>" +
+                        '<div class="text-[9px] uppercase text-slate-500">Keyakinan</div>' +
+                      "</div>" +
                     "</div>" +
-                    '<p class="text-xs text-slate-700">' + escapeHtml(item.deskripsi) + "</p>" +
-                    '<ol class="text-xs list-decimal pl-5 space-y-1">' +
-                      saranList.map(function (s) { return "<li>" + escapeHtml(s) + "</li>"; }).join("") +
-                    "</ol>" +
+
+                    '<div class="p-3 space-y-2.5">' +
+                      '<p class="text-[11px] text-slate-700 leading-snug">' + escapeHtml(item.deskripsi) + "</p>" +
+
+                      (triggers.length > 0
+                        ? '<div class="text-[11px] bg-slate-50 border border-slate-200 rounded p-2">' +
+                            '<div class="text-[10px] font-bold uppercase text-slate-600 mb-1">Pemicu dari Inputan:</div>' +
+                            '<div class="space-y-0.5">' +
+                              triggers.map(function (t) {
+                                return '<div>• <strong class="font-mono">' + escapeHtml(t.id) + "</strong> " + escapeHtml(t.nama) + ' <span class="font-mono text-slate-500">(' + formatPercent(t.cf) + ")</span></div>";
+                              }).join("") +
+                            "</div>" +
+                          "</div>"
+                        : "") +
+
+                      '<div class="space-y-1">' +
+                        '<div class="text-[10px] font-bold uppercase text-emerald-900">Action Item Teknis (Tim Developer / Diskominfo):</div>' +
+                        '<div class="space-y-1 text-[11px]">' +
+                          item.saran_dev.map(function (s, sIdx) {
+                            return '<div class="flex items-start gap-2"><span class="font-mono shrink-0">[ ] ' + (sIdx + 1) + ".</span><span>" + escapeHtml(s) + "</span></div>";
+                          }).join("") +
+                        "</div>" +
+                      "</div>" +
+
+                      '<div class="space-y-1 pt-1.5 border-t border-slate-200">' +
+                        '<div class="text-[10px] font-bold uppercase text-slate-600">Tindakan Awal (Operator OPD):</div>' +
+                        '<div class="space-y-1 text-[11px] text-slate-700">' +
+                          item.saran_non_dev.map(function (s, sIdx) {
+                            return '<div class="flex items-start gap-2"><span class="font-mono shrink-0">[ ] ' + (sIdx + 1) + ".</span><span>" + escapeHtml(s) + "</span></div>";
+                          }).join("") +
+                        "</div>" +
+                      "</div>" +
+                    "</div>" +
                   "</div>"
                 );
-              }).join("") +
-            "</div>") +
+              }).join("")) +
+        "</div>" +
 
         (res.how_trace.length > 0
-          ? '<div class="space-y-2 print-avoid-break">' +
-              '<h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Ringkasan Alur Penalaran (HOW)</h2>' +
+          ? '<div class="space-y-1.5 print-avoid-break">' +
+              '<h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-800">3. Lampiran Dasar Penalaran Aturan OWASP (HOW)</h2>' +
               '<table class="w-full text-left border-collapse text-[10px] border border-slate-300">' +
                 '<thead class="bg-slate-100">' +
                   "<tr>" +
                     '<th class="border border-slate-300 px-2 py-1">#</th>' +
                     '<th class="border border-slate-300 px-2 py-1">Rule</th>' +
-                    '<th class="border border-slate-300 px-2 py-1">Ekspresi</th>' +
-                    '<th class="border border-slate-300 px-2 py-1">Perhitungan CF</th>' +
+                    '<th class="border border-slate-300 px-2 py-1">Kesimpulan Terbentuk</th>' +
+                    '<th class="border border-slate-300 px-2 py-1">Premis &amp; Perhitungan CF</th>' +
                     '<th class="border border-slate-300 px-2 py-1">Hasil</th>' +
                   "</tr>" +
                 "</thead>" +
                 "<tbody>" +
                   res.how_trace.map(function (e) {
-                    const pStr = e.premis_detail.map(function (p) { return p.id + "(" + formatCF(p.cf) + ")"; }).join(" ∧ ");
+                    const pStr = e.premis_detail.map(function (p) { return p.id + "(" + formatPercent(p.cf) + ")"; }).join(" DAN ");
                     return (
                       "<tr>" +
                         '<td class="border border-slate-300 px-2 py-1 font-mono">' + e.step + "</td>" +
                         '<td class="border border-slate-300 px-2 py-1 font-mono font-bold">' + escapeHtml(e.id_rule) + "</td>" +
-                        '<td class="border border-slate-300 px-2 py-1 font-mono">' + escapeHtml(pStr + " → " + e.hasil_then) + "</td>" +
-                        '<td class="border border-slate-300 px-2 py-1 font-mono">min=' + formatCF(e.cf_premis) + " × " + e.cf_pakar.toFixed(2) + " = " + formatCF(e.cf_rule) + "</td>" +
+                        '<td class="border border-slate-300 px-2 py-1"><strong>' + escapeHtml(e.hasil_then) + "</strong> · " + escapeHtml(e.hasil_nama) + "</td>" +
+                        '<td class="border border-slate-300 px-2 py-1 font-mono">' + escapeHtml(pStr) + " · min=" + formatCF(e.cf_premis) + "×" + e.cf_pakar.toFixed(2) + "=" + formatCF(e.cf_rule) + "</td>" +
                         '<td class="border border-slate-300 px-2 py-1 font-mono font-bold">' + formatPercent(e.cf_total_target) + "</td>" +
                       "</tr>"
                     );
@@ -741,6 +850,12 @@
               "</table>" +
             "</div>"
           : "") +
+
+        '<div class="grid grid-cols-3 gap-3 border border-slate-300 rounded-lg p-3 text-[10px] print-avoid-break">' +
+          '<div><div class="font-bold uppercase text-slate-500">Status Tiket</div><div class="mt-1.5 font-mono">[ ] Terbuka  [ ] Proses  [ ] Selesai</div></div>' +
+          '<div><div class="font-bold uppercase text-slate-500">PIC Penanganan (Developer/IT)</div><div class="mt-4 border-b border-slate-400"></div></div>' +
+          '<div><div class="font-bold uppercase text-slate-500">Tanggal Selesai &amp; Verifikasi</div><div class="mt-4 border-b border-slate-400"></div></div>' +
+        "</div>" +
 
         '<div class="border-t border-slate-300 pt-2 text-[10px] text-slate-600">' +
           "<strong>Disclaimer:</strong> " + escapeHtml(SHORT_DISCLAIMER) +
@@ -1019,7 +1134,7 @@
             "</div>" +
             '<button id="printReportBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-m3-primary/40 hover:bg-m3-primaryContainer/50 text-xs font-semibold text-m3-primary m3-elev-1">' +
               '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"></path></svg>' +
-              "<span>Cetak / PDF</span>" +
+              "<span>Cetak Tiket PDF</span>" +
             "</button>" +
             '<button id="editAnswersBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-white border border-m3-outline hover:bg-m3-surfaceContainer text-xs font-semibold text-m3-onSurface">Ubah Jawaban</button>' +
             '<button id="newScreeningBtn" type="button" class="px-4 py-1.5 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-xs font-semibold text-white m3-elev-1">Skrining Baru</button>' +
