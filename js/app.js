@@ -33,7 +33,7 @@
   ];
 
   const SHORT_DISCLAIMER =
-    "Prototipe skrining awal (self-assessment) untuk portal OPD Pemko Banjarbaru. Bukan sistem resmi instansi dan bukan pengganti audit keamanan atau penanganan CSIRT/Diskominfo.";
+    "Prototipe skrining awal (self-assessment) untuk portal web OPD. Bukan sistem resmi instansi dan bukan pengganti audit keamanan atau penanganan CSIRT/Diskominfo.";
 
   const state = {
     kb: null,
@@ -232,20 +232,6 @@
     };
   }
 
-  function renderBundaranArtwork() {
-    return (
-      '<div class="rounded-2xl bg-white border border-m3-outline m3-elev-1 overflow-hidden flex flex-col justify-between select-none">' +
-        '<div class="px-2 pt-3 flex items-end justify-center bg-gradient-to-b from-[#edf8f3] via-white to-white">' +
-          '<img src="assets/vector%20banjarbaru.png" alt="Ilustrasi Tugu Bundaran Simpang Empat Banjarbaru" class="w-full h-40 sm:h-44 object-contain object-bottom">' +
-        "</div>" +
-        '<div class="px-3 py-2 bg-m3-surfaceContainer/60 border-t border-m3-outline/70 text-center">' +
-          '<div class="text-[11px] font-bold text-m3-onPrimaryContainer">Bundaran Simpang Empat</div>' +
-          '<div class="text-[10px] text-m3-onSurfaceVar">Kota Banjarbaru · Kalimantan Selatan</div>' +
-        "</div>" +
-      "</div>"
-    );
-  }
-
   function updateHeaderNav() {
     document.querySelectorAll(".nav-btn").forEach(function (btn) {
       const target = btn.getAttribute("data-nav");
@@ -255,7 +241,7 @@
         : "nav-btn px-4 py-2 text-xs font-medium rounded-full text-m3-onSurfaceVar hover:bg-m3-surfaceContainer hover:text-m3-onSurface transition-colors";
     });
     if (state.kb && state.kb.metadata) {
-      headerVersion.textContent = "Pemko Banjarbaru · OWASP v" + state.kb.metadata.versi;
+      headerVersion.textContent = "Self-Assessment Portal OPD · OWASP v" + state.kb.metadata.versi;
     }
   }
 
@@ -280,18 +266,20 @@
 
     return (
       '<section class="space-y-4 ' + animateClass + '">' +
-        '<div class="rounded-3xl bg-gradient-to-br from-[#e2f5ec] via-[#f1faf6] to-white border border-m3-outline m3-elev-1 overflow-hidden">' +
-          '<div class="m3-grid p-6 sm:p-7 grid md:grid-cols-[1fr_280px] gap-6 items-center">' +
-            '<div class="space-y-3.5">' +
+        '<div class="relative rounded-3xl bg-gradient-to-br from-[#e2f5ec] via-[#f1faf6] to-white border border-m3-outline m3-elev-1 overflow-hidden">' +
+          '<img src="assets/vector%20banjarbaru.png" alt="" aria-hidden="true" class="pointer-events-none select-none absolute right-0 bottom-0 h-[108%] w-auto max-w-[65%] sm:max-w-[52%] object-contain object-right-bottom opacity-20 sm:opacity-25">' +
+          '<div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#e5f6ee] via-[#f1faf6]/85 to-transparent"></div>' +
+          '<div class="relative z-10 m3-grid p-6 sm:p-8">' +
+            '<div class="space-y-3.5 max-w-2xl">' +
               '<div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-m3-primary select-none">' +
                 '<span class="w-2 h-2 rounded-sm bg-amber-500"></span>' +
-                "Pemko Banjarbaru · Self-Assessment OWASP" +
+                "Self-Assessment OWASP" +
               "</div>" +
               '<h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-m3-onPrimaryContainer leading-tight">' +
                 "Triage Kerentanan Portal Web OPD" +
               "</h1>" +
               '<p class="text-xs sm:text-sm text-m3-onSurfaceVar leading-relaxed max-w-xl">' +
-                "Skrining mandiri risiko defacement, web shell, dan penyisipan konten ilegal pada portal layanan publik Pemerintah Kota Banjarbaru beserta prioritas mitigasinya." +
+                "Skrining mandiri risiko defacement, web shell, dan penyisipan konten ilegal pada portal layanan publik OPD beserta prioritas mitigasinya." +
               "</p>" +
               '<div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-m3-outline/70 select-none">' +
                 '<div class="flex items-baseline gap-1.5"><span class="font-mono text-base font-extrabold text-m3-primary">' + state.kb.fakta.length + '</span><span class="text-xs text-m3-onSurfaceVar">Fakta</span></div>' +
@@ -303,7 +291,6 @@
                 '<div class="flex items-baseline gap-1.5"><span class="font-mono text-base font-extrabold text-m3-onPrimaryContainer">' + state.kb.aturan.length + '</span><span class="text-xs font-medium text-m3-onSurfaceVar">Aturan OWASP</span></div>' +
               "</div>" +
             "</div>" +
-            renderBundaranArtwork() +
           "</div>" +
         "</div>" +
 
@@ -346,7 +333,7 @@
               "</div>" +
               '<div class="grid sm:grid-cols-2 gap-2.5">' +
                 '<input id="portalNameInput" type="text" value="' + escapeHtml(state.portalName) + '" placeholder="Nama OPD (mis. Dinas Kesehatan)" class="w-full px-3.5 py-2 text-xs rounded-xl border border-m3-outline bg-m3-surface/60 focus:bg-white focus:outline-none focus:border-m3-primary">' +
-                '<input id="portalUrlInput" type="text" value="' + escapeHtml(state.portalUrl) + '" placeholder="URL Portal (mis. dinkes.banjarbarukota.go.id)" class="w-full px-3.5 py-2 text-xs font-mono rounded-xl border border-m3-outline bg-m3-surface/60 focus:bg-white focus:outline-none focus:border-m3-primary">' +
+                '<input id="portalUrlInput" type="text" value="' + escapeHtml(state.portalUrl) + '" placeholder="URL Portal (mis. layanan.opd.go.id)" class="w-full px-3.5 py-2 text-xs font-mono rounded-xl border border-m3-outline bg-m3-surface/60 focus:bg-white focus:outline-none focus:border-m3-primary">' +
               "</div>" +
             "</div>" +
           "</div>" +
@@ -619,7 +606,7 @@
             liveRisksHtml +
             (isReadyToAnalyze
               ? '<button id="sidebarAnalyzeBtn" type="button" class="w-full py-2 px-4 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-white text-xs font-semibold m3-elev-1 transition-colors">Lihat Laporan Hasil →</button>'
-              : '<div class="pt-1 border-t border-m3-outline/70 text-[11px] text-m3-onSurfaceVar leading-snug select-none">Periksa <strong class="text-m3-onSurface">' + remainingCount + " gejala lagi</strong> agar tombol analisis aktif.</div>") +
+              : '<div class="pt-1 border-t border-m3-outline/70 text-[11px] text-m3-onSurfaceVar leading-snug select-none">Tersisa <strong class="text-m3-onSurface">' + remainingCount + " gejala</strong> belum diperiksa.</div>") +
           "</div>" +
         "</aside>" +
 
@@ -673,14 +660,14 @@
 
   function renderPrintReport(res, answeredCount, totalFacts) {
     const isDev = state.role === "developer";
-    const portalLabel = state.portalName.trim() || "Portal OPD Pemerintah Kota Banjarbaru";
+    const portalLabel = state.portalName.trim() || "Portal Web OPD";
     const urlLabel = state.portalUrl.trim() || "-";
 
     return (
       '<div class="hidden print-only space-y-5 text-slate-900">' +
         '<div class="border-b-2 border-slate-900 pb-3 flex items-start justify-between gap-4">' +
           "<div>" +
-            '<div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Pemko Banjarbaru · Self-Assessment OWASP</div>' +
+            '<div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Self-Assessment OWASP · Portal Web OPD</div>' +
             '<h1 class="text-xl font-extrabold mt-0.5">Laporan Skrining Mandiri Keamanan Portal Web</h1>' +
           "</div>" +
           '<div class="text-right text-[11px] text-slate-600">' +
@@ -1289,14 +1276,8 @@
       '<section class="space-y-4 ' + animateClass + '">' +
         '<div class="bg-white border border-m3-outline rounded-2xl p-4 m3-elev-1 flex flex-col md:flex-row md:items-center justify-between gap-3">' +
           '<div class="space-y-0.5">' +
-            '<div class="flex flex-wrap items-center gap-2">' +
-              '<h1 class="text-base font-extrabold text-m3-onSurface">Basis Pengetahuan OWASP</h1>' +
-              '<span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-m3-surfaceContainer text-m3-onSurfaceVar select-none">' +
-                '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>' +
-                "Standar Paten · Hanya-Baca" +
-              "</span>" +
-            "</div>" +
-            '<p class="text-xs text-m3-onSurfaceVar">Dimuat dinamis dari <code class="font-mono bg-m3-surfaceContainer px-1.5 py-0.5 rounded">data/knowledge_base.json</code> sesuai standar resmi OWASP Top 10:2021 &amp; ASVS v4.0.3.</p>' +
+            '<h1 class="text-base font-extrabold text-m3-onSurface">Basis Pengetahuan OWASP</h1>' +
+            '<p class="text-xs text-m3-onSurfaceVar">Mengacu pada standar resmi OWASP Top 10:2021 &amp; ASVS v4.0.3.</p>' +
           "</div>" +
           '<button id="exportKbBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-m3-primary/40 bg-white text-xs font-semibold text-m3-primary hover:bg-m3-primaryContainer/50 m3-elev-1 transition-colors">' +
             '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path></svg>' +
@@ -1367,7 +1348,7 @@
 
           '<div class="bg-white border border-m3-outline rounded-2xl p-4 m3-elev-1 space-y-2">' +
             '<h2 class="text-xs font-bold uppercase tracking-wider text-m3-primary">Fokus &amp; Tim</h2>' +
-            '<p class="text-xs text-m3-onSurfaceVar leading-relaxed">Prototipe skrining mandiri portal layanan publik OPD <strong class="text-m3-onSurface">Pemko Banjarbaru</strong> dengan aturan OWASP paten terpisah dari kode program.</p>' +
+            '<p class="text-xs text-m3-onSurfaceVar leading-relaxed">Prototipe skrining mandiri portal layanan publik OPD berbasis standar OWASP.</p>' +
             '<div class="pt-1.5 border-t border-m3-outline/60 text-[11px] text-m3-onSurfaceVar">' +
               'Basis Pengetahuan OWASP: <strong class="text-m3-onSurface">Elfandy</strong><br>' +
               'Mesin Inferensi &amp; UI: <strong class="text-m3-onSurface">Agung</strong>' +

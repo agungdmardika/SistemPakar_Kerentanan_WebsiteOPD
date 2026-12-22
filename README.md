@@ -1,6 +1,6 @@
-# Triage Kerentanan Portal Web OPD — Pemko Banjarbaru
+# Triage Kerentanan Portal Web OPD
 
-Aplikasi web sistem pakar berbasis aturan (*Rule-Based Expert System*) untuk skrining mandiri (*self-assessment*) keamanan portal layanan publik OPD **Pemerintah Kota Banjarbaru** berdasarkan standar **OWASP Top 10:2021** dan **OWASP ASVS v4.0.3**.
+Aplikasi web sistem pakar berbasis aturan (*Rule-Based Expert System*) untuk skrining mandiri (*self-assessment*) keamanan portal layanan publik OPD berdasarkan standar **OWASP Top 10:2021** dan **OWASP ASVS v4.0.3**.
 
 > **Disclaimer:** Prototipe skrining awal (*self-assessment*) untuk Project Kecerdasan Buatan. Bukan sistem resmi instansi dan bukan pengganti audit keamanan profesional (*penetration testing*) atau penanganan tim CSIRT/Diskominfo.
 
