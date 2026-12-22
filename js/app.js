@@ -43,7 +43,6 @@
 
   const state = {
     kb: null,
-    defaultKb: null,
     loadError: null,
     nav: "screening",
     screenStep: "intro",
@@ -66,10 +65,8 @@
   };
 
   const appRoot = document.getElementById("appRoot");
-  const modalRoot = document.getElementById("modalRoot");
-  const importKbInput = document.getElementById("importKbInput");
+  const fallbackKbInput = document.getElementById("fallbackKbInput");
   const headerVersion = document.getElementById("headerVersion");
-  const kbCustomDot = document.getElementById("kbCustomDot");
 
   function escapeHtml(text) {
     return String(text === null || text === undefined ? "" : text)
@@ -215,16 +212,11 @@
       const target = btn.getAttribute("data-nav");
       const active = state.nav === target;
       btn.className = active
-        ? "nav-btn px-4 py-2 text-xs font-bold rounded-full bg-m3-primaryContainer text-m3-onPrimaryContainer transition-colors flex items-center gap-1.5"
-        : "nav-btn px-4 py-2 text-xs font-medium rounded-full text-m3-onSurfaceVar hover:bg-m3-surfaceContainer hover:text-m3-onSurface transition-colors flex items-center gap-1.5";
+        ? "nav-btn px-4 py-2 text-xs font-bold rounded-full bg-m3-primaryContainer text-m3-onPrimaryContainer transition-colors"
+        : "nav-btn px-4 py-2 text-xs font-medium rounded-full text-m3-onSurfaceVar hover:bg-m3-surfaceContainer hover:text-m3-onSurface transition-colors";
     });
     if (state.kb && state.kb.metadata) {
       headerVersion.textContent = "Pemko Banjarbaru · OWASP v" + state.kb.metadata.versi;
-    }
-    if (KBStore.hasCustomKB()) {
-      kbCustomDot.classList.remove("hidden");
-    } else {
-      kbCustomDot.classList.add("hidden");
     }
   }
 
@@ -269,8 +261,8 @@
         '<div class="rounded-3xl bg-gradient-to-br from-[#e2f5ec] via-[#f1faf6] to-white border border-m3-outline m3-elev-1 overflow-hidden">' +
           '<div class="m3-grid p-6 sm:p-7 grid md:grid-cols-[1fr_214px] gap-6 items-center">' +
             '<div class="space-y-3.5">' +
-              '<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-m3-outline text-[11px] font-semibold text-m3-primary m3-elev-1">' +
-                '<span class="w-2 h-2 rounded-full bg-amber-500"></span>' +
+              '<div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-m3-primary select-none">' +
+                '<span class="w-2 h-2 rounded-sm bg-amber-500"></span>' +
                 "Pemko Banjarbaru · Self-Assessment OWASP" +
               "</div>" +
               '<h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-m3-onPrimaryContainer leading-tight">' +
@@ -279,11 +271,14 @@
               '<p class="text-xs sm:text-sm text-m3-onSurfaceVar leading-relaxed max-w-xl">' +
                 "Skrining mandiri risiko defacement, web shell, dan penyisipan konten ilegal pada portal layanan publik Pemerintah Kota Banjarbaru beserta prioritas mitigasinya." +
               "</p>" +
-              '<div class="flex flex-wrap items-center gap-2 pt-1">' +
-                '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-m3-outline text-xs font-medium text-m3-onSurface"><strong class="font-mono text-m3-primary">' + state.kb.fakta.length + "</strong> Fakta</span>" +
-                '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-m3-outline text-xs font-medium text-m3-onSurface"><strong class="font-mono text-m3-primary">' + state.kb.kesimpulan_antara.length + "</strong> Antara</span>" +
-                '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-m3-outline text-xs font-medium text-m3-onSurface"><strong class="font-mono text-m3-primary">' + state.kb.kesimpulan_akhir.length + "</strong> Risiko Akhir</span>" +
-                '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-m3-primaryContainer text-xs font-semibold text-m3-onPrimaryContainer"><strong class="font-mono">' + state.kb.aturan.length + "</strong> Aturan OWASP</span>" +
+              '<div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-m3-outline/70 select-none">' +
+                '<div class="flex items-baseline gap-1.5"><span class="font-mono text-base font-extrabold text-m3-primary">' + state.kb.fakta.length + '</span><span class="text-xs text-m3-onSurfaceVar">Fakta</span></div>' +
+                '<span class="h-3.5 w-px bg-m3-outline"></span>' +
+                '<div class="flex items-baseline gap-1.5"><span class="font-mono text-base font-extrabold text-m3-primary">' + state.kb.kesimpulan_antara.length + '</span><span class="text-xs text-m3-onSurfaceVar">Antara</span></div>' +
+                '<span class="h-3.5 w-px bg-m3-outline"></span>' +
+                '<div class="flex items-baseline gap-1.5"><span class="font-mono text-base font-extrabold text-m3-primary">' + state.kb.kesimpulan_akhir.length + '</span><span class="text-xs text-m3-onSurfaceVar">Risiko Akhir</span></div>' +
+                '<span class="h-3.5 w-px bg-m3-outline"></span>' +
+                '<div class="flex items-baseline gap-1.5"><span class="font-mono text-base font-extrabold text-m3-onPrimaryContainer">' + state.kb.aturan.length + '</span><span class="text-xs font-medium text-m3-onSurfaceVar">Aturan OWASP</span></div>' +
               "</div>" +
             "</div>" +
             renderBundaranArtwork() +
@@ -348,17 +343,18 @@
         "</div>" +
 
         '<div class="bg-white border border-m3-outline rounded-2xl px-4 py-3 m3-elev-1 flex flex-wrap items-center justify-between gap-2">' +
-          '<div class="flex flex-wrap items-center gap-1.5">' +
-            '<span class="text-[11px] font-semibold text-m3-onSurfaceVar mr-1">Uji Cepat Skenario:</span>' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="text-xs font-semibold text-m3-onSurfaceVar mr-0.5 select-none">Uji Cepat Skenario:</span>' +
             TEST_SCENARIOS.map(function (sc) {
               return (
-                '<button type="button" data-quick-scenario="' + sc.kode + '" title="' + escapeHtml(sc.nama) + '" class="font-mono text-[11px] font-semibold px-3 py-1 rounded-full border border-m3-outline bg-m3-surface text-m3-onSurface hover:bg-m3-primaryContainer hover:border-m3-primary hover:text-m3-onPrimaryContainer transition-colors">' +
-                  sc.kode +
+                '<button type="button" data-quick-scenario="' + sc.kode + '" title="' + escapeHtml(sc.nama) + '" class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-3 py-1.5 rounded-full bg-m3-primaryContainer/70 text-m3-onPrimaryContainer hover:bg-m3-primary hover:text-white m3-elev-1 transition-all cursor-pointer">' +
+                  '<svg class="w-2.5 h-2.5 fill-current" viewBox="0 0 12 12"><polygon points="2,1 11,6 2,11"></polygon></svg>' +
+                  "<span>" + sc.kode + "</span>" +
                 "</button>"
               );
             }).join("") +
           "</div>" +
-          '<span class="text-[11px] text-m3-onSurfaceVar">1-klik memuat input &amp; langsung tampilkan hasil</span>' +
+          '<span class="text-[11px] text-m3-onSurfaceVar select-none">Klik untuk langsung menjalankan simulasi</span>' +
         "</div>" +
 
         '<div class="rounded-xl bg-m3-warnContainer/80 border border-[#f2d09b] px-4 py-2.5 text-[11px] text-m3-onWarnContainer leading-relaxed">' +
@@ -393,10 +389,10 @@
         '<button type="button" data-cat-index="' + idx + '" class="w-full text-left px-3.5 py-2 rounded-full text-xs flex items-center justify-between gap-2 transition-colors ' +
           (isCurrent ? "bg-m3-primaryContainer text-m3-onPrimaryContainer font-bold" : "text-m3-onSurfaceVar hover:bg-m3-surfaceContainer hover:text-m3-onSurface font-medium") + '">' +
           '<span class="truncate">' + (idx + 1) + ". " + escapeHtml(cat.name) + "</span>" +
-          '<span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full ' +
+          '<span class="font-mono text-[10px] px-1.5 py-0.5 rounded ' +
             (activeInCat > 0
               ? (isCurrent ? "bg-m3-primary text-white font-semibold" : "bg-m3-primaryContainer text-m3-onPrimaryContainer font-semibold")
-              : "bg-m3-surfaceContainer text-m3-onSurfaceVar") + '">' +
+              : "text-m3-onSurfaceVar") + '">' +
             activeInCat + "/" + cat.items.length +
           "</span>" +
         "</button>"
@@ -448,7 +444,7 @@
             '<div class="flex flex-wrap gap-1.5">' +
               whyData.rules.map(function (r) {
                 return (
-                  '<span class="inline-flex items-center gap-1 text-[11px] font-mono bg-white border border-m3-outline rounded-full px-2.5 py-0.5 text-m3-onSurface">' +
+                  '<span class="inline-flex items-center gap-1 text-[11px] font-mono bg-white border border-m3-outline/80 rounded px-2 py-0.5 text-m3-onSurface select-none">' +
                     '<strong class="text-m3-primary">' + escapeHtml(r.id_rule) + "</strong>" +
                     "<span>" + escapeHtml(r.premis_if.join("∧")) + "→" + escapeHtml(r.hasil_then) + "</span>" +
                   "</span>"
@@ -462,16 +458,17 @@
         '<div class="p-4 transition-colors ' + (currentVal > 0 ? "bg-m3-primaryContainer/20" : "bg-white") + '">' +
           '<div class="flex items-start justify-between gap-3">' +
             '<div class="min-w-0 space-y-1">' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full ' + (currentVal > 0 ? "bg-m3-primary text-white" : "bg-m3-surfaceContainer text-m3-onSurfaceVar") + '">' + escapeHtml(fid) + "</span>" +
+              '<div class="flex items-center gap-2 flex-wrap select-none">' +
+                '<span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded ' + (currentVal > 0 ? "bg-m3-primary text-white" : "bg-m3-surfaceContainer text-m3-onSurfaceVar") + '">' + escapeHtml(fid) + "</span>" +
                 '<span class="text-[11px] font-semibold text-m3-onSurfaceVar">' + escapeHtml(fact.nama) + "</span>" +
                 (isAllView ? '<span class="text-[10px] text-slate-400">· ' + escapeHtml(fact.kategori) + "</span>" : "") +
               "</div>" +
               '<p class="text-[13px] sm:text-sm font-medium text-m3-onSurface leading-snug">' + escapeHtml(questionText) + "</p>" +
             "</div>" +
-            '<button type="button" data-toggle-why="' + fid + '" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors ' +
-              (isWhyOpen ? "border-m3-primary bg-m3-primaryContainer text-m3-onPrimaryContainer" : "border-m3-outline text-m3-onSurfaceVar hover:bg-m3-surfaceContainer") + '">' +
-              "WHY?" +
+            '<button type="button" data-toggle-why="' + fid + '" class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full border transition-all cursor-pointer ' +
+              (isWhyOpen ? "border-m3-primary bg-m3-primary text-white m3-elev-1" : "border-m3-primary/40 bg-white text-m3-primary hover:bg-m3-primaryContainer/60 m3-elev-1") + '">' +
+              '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3m.08 4h.01"></path></svg>' +
+              "<span>WHY</span>" +
             "</button>" +
           "</div>" +
           '<div class="mt-3 flex flex-wrap items-center justify-between gap-2">' +
@@ -506,9 +503,9 @@
           "</div>" +
 
           '<div class="rounded-2xl bg-m3-surfaceContainer border border-m3-outline p-3.5 space-y-2.5 m3-elev-1">' +
-            '<div class="flex items-center justify-between">' +
+            '<div class="flex items-center justify-between select-none">' +
               '<span class="text-[11px] font-bold uppercase tracking-wider text-m3-primary">Pratinjau Live</span>' +
-              '<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white text-m3-onSurfaceVar border border-m3-outline">' + livePreview.how_trace.length + " rule</span>" +
+              '<span class="font-mono text-[10px] font-semibold text-m3-onSurfaceVar">' + livePreview.how_trace.length + " rule</span>" +
             "</div>" +
             liveRisksHtml +
             '<button id="sidebarAnalyzeBtn" type="button" class="w-full py-2 px-4 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-white text-xs font-semibold m3-elev-1 transition-colors">' +
@@ -604,10 +601,10 @@
             '<h2 class="text-base font-bold text-m3-onSurface">Tidak ditemukan indikasi kerentanan prioritas berdasarkan skrining mandiri awal</h2>' +
             '<p class="text-xs sm:text-sm text-m3-onSurfaceVar">Tidak ada aturan risiko kritis maupun tinggi yang terpicu dari fakta masukan. Pertahankan patching berkala dan pemantauan integritas portal.</p>' +
             (res.active_facts.length > 0
-              ? '<div class="pt-1 flex flex-wrap items-center gap-1.5">' +
+              ? '<div class="pt-1 flex flex-wrap items-center gap-1.5 select-none">' +
                   '<span class="text-[11px] text-m3-onSurfaceVar">Fakta netral aktif:</span>' +
                   res.active_facts.map(function (f) {
-                    return '<span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-m3-surfaceContainer text-m3-onSurface">' + escapeHtml(f.id_fakta) + "=" + f.cf.toFixed(1) + "</span>";
+                    return '<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-m3-surfaceContainer text-m3-onSurface">' + escapeHtml(f.id_fakta) + "=" + f.cf.toFixed(1) + "</span>";
                   }).join("") +
                 "</div>"
               : "") +
@@ -628,8 +625,8 @@
             (active ? "bg-m3-primaryContainer/50 border-m3-primary ring-1 ring-m3-primary m3-elev-1" : "bg-white border-m3-outline hover:bg-m3-surfaceContainer/50") + '">' +
             '<div class="flex items-center justify-between gap-2">' +
               '<div class="flex items-center gap-1.5">' +
-                '<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-m3-outline text-m3-onSurface">#' + (idx + 1) + " " + escapeHtml(item.id) + "</span>" +
-                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + meta.pill + '">' + escapeHtml(item.tingkat_risiko) + "</span>" +
+                '<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-m3-surfaceContainer text-m3-onSurface">#' + (idx + 1) + " " + escapeHtml(item.id) + "</span>" +
+                '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ' + meta.pill + '">' + escapeHtml(item.tingkat_risiko) + "</span>" +
               "</div>" +
               '<span class="font-mono text-xs font-bold ' + meta.text + '">' + formatPercent(item.cf) + "</span>" +
             "</div>" +
@@ -670,8 +667,8 @@
           '<div class="bg-white border border-m3-outline rounded-2xl overflow-hidden m3-elev-1">' +
             '<div class="p-5 border-b border-m3-outline flex flex-col sm:flex-row sm:items-start justify-between gap-4">' +
               '<div class="space-y-1.5 min-w-0">' +
-                '<div class="flex flex-wrap items-center gap-2">' +
-                  '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + rm.pill + '">' + escapeHtml(selected.tingkat_risiko) + "</span>" +
+                '<div class="flex flex-wrap items-center gap-2 select-none">' +
+                  '<span class="text-[10px] font-bold px-2 py-0.5 rounded ' + rm.pill + '">' + escapeHtml(selected.tingkat_risiko) + "</span>" +
                   '<span class="font-mono text-xs font-bold text-m3-primary">' + escapeHtml(selected.id) + "</span>" +
                   '<span class="text-[11px] text-m3-onSurfaceVar">' + escapeHtml(selected.referensi_owasp) + "</span>" +
                 "</div>" +
@@ -727,31 +724,31 @@
           '<div class="bg-white border border-m3-outline rounded-2xl p-4 m3-elev-1">' +
             '<div class="text-[10px] font-bold uppercase tracking-wider text-m3-primary mb-2.5">Alur Inferensi Multi-Step</div>' +
             '<div class="grid md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-2.5 items-center">' +
-              '<div class="rounded-xl bg-m3-surface border border-m3-outline p-3">' +
+              '<div class="rounded-xl bg-m3-surface border border-m3-outline p-3 select-none">' +
                 '<div class="text-[10px] font-bold text-m3-onSurfaceVar uppercase mb-1.5">Fakta Aktif (' + res.active_facts.length + ")</div>" +
                 '<div class="flex flex-wrap gap-1">' +
                   res.active_facts.map(function (f) {
-                    return '<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white border border-m3-outline text-m3-onSurface">' + escapeHtml(f.id_fakta) + ":" + f.cf.toFixed(1) + "</span>";
+                    return '<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-m3-outline/70 text-m3-onSurface">' + escapeHtml(f.id_fakta) + ":" + f.cf.toFixed(1) + "</span>";
                   }).join("") +
                 "</div>" +
               "</div>" +
               '<div class="hidden md:block text-m3-primary font-bold text-center">→</div>' +
-              '<div class="rounded-xl bg-m3-primaryContainer/50 border border-[#9fdac4] p-3">' +
+              '<div class="rounded-xl bg-m3-primaryContainer/50 border border-[#9fdac4] p-3 select-none">' +
                 '<div class="text-[10px] font-bold text-m3-onPrimaryContainer uppercase mb-1.5">Tahap 1 · Antara (' + res.kesimpulan_antara.length + ")</div>" +
                 '<div class="flex flex-wrap gap-1">' +
                   (res.kesimpulan_antara.length > 0
                     ? res.kesimpulan_antara.map(function (a) {
-                        return '<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#9fdac4] text-m3-onPrimaryContainer font-semibold">' + escapeHtml(a.id) + ":" + formatCF(a.cf) + "</span>";
+                        return '<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#9fdac4] text-m3-onPrimaryContainer font-semibold">' + escapeHtml(a.id) + ":" + formatCF(a.cf) + "</span>";
                       }).join("")
                     : '<span class="text-[11px] text-m3-onSurfaceVar">-</span>') +
                 "</div>" +
               "</div>" +
               '<div class="hidden md:block text-m3-primary font-bold text-center">→</div>' +
-              '<div class="rounded-xl bg-m3-errorContainer/55 border border-[#f2b8b5] p-3">' +
+              '<div class="rounded-xl bg-m3-errorContainer/55 border border-[#f2b8b5] p-3 select-none">' +
                 '<div class="text-[10px] font-bold text-m3-onErrorContainer uppercase mb-1.5">Tahap 2 · Akhir (' + res.kesimpulan_akhir.length + ")</div>" +
                 '<div class="flex flex-wrap gap-1">' +
                   res.kesimpulan_akhir.map(function (k) {
-                    return '<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#f2b8b5] text-m3-onErrorContainer font-semibold">' + escapeHtml(k.id) + ":" + formatPercent(k.cf) + "</span>";
+                    return '<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#f2b8b5] text-m3-onErrorContainer font-semibold">' + escapeHtml(k.id) + ":" + formatPercent(k.cf) + "</span>";
                   }).join("") +
                 "</div>" +
               "</div>" +
@@ -778,8 +775,8 @@
     return (
       '<section class="space-y-4 fade-in">' +
         '<div class="rounded-2xl border p-4 m3-elev-1 flex flex-col md:flex-row md:items-center justify-between gap-3 ' + postureCard.wrap + '">' +
-          '<div class="flex flex-wrap items-center gap-3">' +
-            '<span class="px-3 py-1 rounded-full text-[11px] font-bold ' + postureCard.badge + '">' + postureCard.label + "</span>" +
+          '<div class="flex flex-wrap items-center gap-3 select-none">' +
+            '<span class="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ' + postureCard.badge + '">' + postureCard.label + "</span>" +
             '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-m3-onSurface">' +
               '<span><strong class="font-mono">' + res.active_facts.length + '</strong> <span class="text-m3-onSurfaceVar">Fakta</span></span>' +
               '<span><strong class="font-mono">' + res.kesimpulan_antara.length + '</strong> <span class="text-m3-onSurfaceVar">Antara</span></span>' +
@@ -838,9 +835,9 @@
         '<div class="border-b border-m3-outline/60 last:border-0">' +
           '<button type="button" data-toggle-trace-step="' + entry.step + '" class="w-full text-left px-3.5 py-2.5 hover:bg-m3-surface transition-colors grid grid-cols-[auto_1fr_auto] items-center gap-3">' +
             '<div class="flex items-center gap-1.5">' +
-              '<span class="font-mono text-[10px] font-bold w-6 text-center py-0.5 rounded-full bg-m3-surfaceHigh text-m3-onSurface">#' + entry.step + "</span>" +
+              '<span class="font-mono text-[10px] font-bold w-6 text-center py-0.5 rounded bg-m3-surfaceHigh text-m3-onSurface">#' + entry.step + "</span>" +
               '<span class="font-mono text-xs font-bold text-m3-primary">' + escapeHtml(entry.id_rule) + "</span>" +
-              '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ' +
+              '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ' +
                 (entry.layer === "antara" ? "bg-m3-primaryContainer text-m3-onPrimaryContainer" : "bg-m3-errorContainer text-m3-onErrorContainer") + '">' +
                 escapeHtml(entry.layer) +
               "</span>" +
@@ -874,7 +871,6 @@
   }
 
   function renderKBView() {
-    const isCustom = KBStore.hasCustomKB();
     const query = state.kbSearch.trim().toLowerCase();
 
     let bodyHtml = "";
@@ -907,17 +903,16 @@
                   '<th class="px-4 py-2.5 font-bold">Rule</th>' +
                   '<th class="px-4 py-2.5 font-bold">Ekspresi IF → THEN</th>' +
                   '<th class="px-4 py-2.5 font-bold">CF</th>' +
-                  '<th class="px-4 py-2.5 font-bold">Penjelasan &amp; Sumber</th>' +
-                  '<th class="px-4 py-2.5 font-bold text-right">Aksi</th>' +
+                  '<th class="px-4 py-2.5 font-bold">Penjelasan &amp; Sumber OWASP</th>' +
                 "</tr>" +
               "</thead>" +
               '<tbody class="divide-y divide-m3-outline/60 text-xs">' +
                 filteredRules.map(function (rule) {
                   return (
                     '<tr class="align-top hover:bg-m3-surface/70">' +
-                      '<td class="px-4 py-3 whitespace-nowrap">' +
+                      '<td class="px-4 py-3 whitespace-nowrap select-none">' +
                         '<div class="font-mono font-bold text-m3-onSurface">' + escapeHtml(rule.id_rule) + "</div>" +
-                        '<span class="inline-block mt-1 text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ' +
+                        '<span class="inline-block mt-1 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ' +
                           (rule.tipe_hasil === "antara" ? "bg-m3-primaryContainer text-m3-onPrimaryContainer" : "bg-m3-errorContainer text-m3-onErrorContainer") + '">' +
                           escapeHtml(rule.tipe_hasil) +
                         "</span>" +
@@ -929,12 +924,6 @@
                       '<td class="px-4 py-3 space-y-1 min-w-[260px]">' +
                         '<div class="text-m3-onSurface leading-snug">' + escapeHtml(rule.penjelasan) + "</div>" +
                         '<div class="text-[11px] text-m3-onSurfaceVar">' + escapeHtml(rule.sumber) + "</div>" +
-                      "</td>" +
-                      '<td class="px-4 py-3 whitespace-nowrap text-right">' +
-                        '<div class="inline-flex items-center gap-1">' +
-                          '<button type="button" data-edit-rule="' + escapeHtml(rule.id_rule) + '" class="px-2.5 py-1 rounded-full border border-m3-outline text-[11px] font-semibold text-m3-primary hover:bg-m3-primaryContainer/50">Edit</button>' +
-                          '<button type="button" data-delete-rule="' + escapeHtml(rule.id_rule) + '" class="px-2.5 py-1 rounded-full border border-[#f2b8b5] text-[11px] font-semibold text-m3-error hover:bg-m3-errorContainer/50">Hapus</button>' +
-                        "</div>" +
                       "</td>" +
                     "</tr>"
                   );
@@ -1001,7 +990,7 @@
                   '<div class="py-2.5 first:pt-0 last:pb-0 space-y-1">' +
                     '<div class="flex flex-wrap items-center gap-1.5">' +
                       '<span class="font-mono text-xs font-bold text-m3-onSurface">' + escapeHtml(k.id) + "</span>" +
-                      '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + rm.pill + '">' + escapeHtml(k.tingkat_risiko) + "</span>" +
+                      '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ' + rm.pill + '">' + escapeHtml(k.tingkat_risiko) + "</span>" +
                       '<span class="text-xs font-bold text-m3-onSurface">' + escapeHtml(k.nama) + "</span>" +
                     "</div>" +
                     '<p class="text-[11px] text-m3-onSurfaceVar leading-snug">' + escapeHtml(k.deskripsi) + "</p>" +
@@ -1017,18 +1006,20 @@
     return (
       '<section class="space-y-4 fade-in">' +
         '<div class="bg-white border border-m3-outline rounded-2xl p-4 m3-elev-1 flex flex-col md:flex-row md:items-center justify-between gap-3">' +
-          "<div>" +
-            '<h1 class="text-base font-extrabold text-m3-onSurface">Basis Pengetahuan OWASP</h1>' +
-            '<p class="text-xs text-m3-onSurfaceVar">Sumber dinamis <code class="font-mono bg-m3-surfaceContainer px-1.5 py-0.5 rounded">data/knowledge_base.json</code>. Tambah/edit aturan tanpa menyentuh kode mesin.</p>' +
+          '<div class="space-y-0.5">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<h1 class="text-base font-extrabold text-m3-onSurface">Basis Pengetahuan OWASP</h1>' +
+              '<span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-m3-surfaceContainer text-m3-onSurfaceVar select-none">' +
+                '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>' +
+                "Standar Paten · Hanya-Baca" +
+              "</span>" +
+            "</div>" +
+            '<p class="text-xs text-m3-onSurfaceVar">Dimuat dinamis dari <code class="font-mono bg-m3-surfaceContainer px-1.5 py-0.5 rounded">data/knowledge_base.json</code> sesuai standar resmi OWASP Top 10:2021 &amp; ASVS v4.0.3.</p>' +
           "</div>" +
-          '<div class="flex flex-wrap items-center gap-1.5">' +
-            '<button id="addRuleBtn" type="button" class="px-4 py-1.5 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-white text-xs font-semibold m3-elev-1">+ Tambah Aturan</button>' +
-            '<button id="exportKbBtn" type="button" class="px-3 py-1.5 rounded-full border border-m3-outline text-xs font-semibold text-m3-onSurface hover:bg-m3-surfaceContainer">Export</button>' +
-            '<button id="triggerImportKbBtn" type="button" class="px-3 py-1.5 rounded-full border border-m3-outline text-xs font-semibold text-m3-onSurface hover:bg-m3-surfaceContainer">Import</button>' +
-            (isCustom
-              ? '<button id="resetKbBtn" type="button" class="px-3 py-1.5 rounded-full bg-m3-warnContainer text-m3-onWarnContainer text-xs font-bold hover:opacity-90">Reset Default</button>'
-              : "") +
-          "</div>" +
+          '<button id="exportKbBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-m3-primary/40 bg-white text-xs font-semibold text-m3-primary hover:bg-m3-primaryContainer/50 m3-elev-1 transition-colors">' +
+            '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path></svg>' +
+            "<span>Unduh JSON</span>" +
+          "</button>" +
         "</div>" +
 
         '<div class="flex items-center gap-2 border-b border-m3-outline">' +
@@ -1109,190 +1100,6 @@
     );
   }
 
-  function openRuleModal(existingRule) {
-    const isEdit = Boolean(existingRule);
-    const nextNum = state.kb.aturan.length + 1;
-    const defaultId = isEdit ? existingRule.id_rule : "R" + String(nextNum).padStart(2, "0");
-    const draft = {
-      id_rule: defaultId,
-      tipe_hasil: isEdit ? existingRule.tipe_hasil : "akhir",
-      premis_if: isEdit ? existingRule.premis_if.slice() : [],
-      hasil_then: isEdit ? existingRule.hasil_then : state.kb.kesimpulan_akhir[0].id,
-      cf_pakar: isEdit ? existingRule.cf_pakar : 0.8,
-      sumber: isEdit ? existingRule.sumber : "",
-      penjelasan: isEdit ? existingRule.penjelasan : ""
-    };
-
-    function renderModalContent() {
-      const targetOptions = (draft.tipe_hasil === "antara" ? state.kb.kesimpulan_antara : state.kb.kesimpulan_akhir)
-        .map(function (item) {
-          const sel = draft.hasil_then === item.id ? " selected" : "";
-          return '<option value="' + escapeHtml(item.id) + '"' + sel + ">" + escapeHtml(item.id) + " — " + escapeHtml(item.nama) + "</option>";
-        }).join("");
-
-      const premisePool = draft.tipe_hasil === "antara"
-        ? state.kb.fakta.map(function (f) {
-            return { id: f.id_fakta, label: f.nama };
-          })
-        : state.kb.kesimpulan_antara.map(function (a) {
-            return { id: a.id, label: a.nama };
-          }).concat(state.kb.fakta.map(function (f) {
-            return { id: f.id_fakta, label: f.nama };
-          }));
-
-      const premiseChecks = premisePool.map(function (item) {
-        const checked = draft.premis_if.includes(item.id);
-        return (
-          '<label class="flex items-start gap-2 p-2 rounded-xl border text-xs cursor-pointer transition-colors ' +
-            (checked ? "bg-m3-primaryContainer/50 border-m3-primary text-m3-onPrimaryContainer" : "bg-white border-m3-outline text-m3-onSurface hover:bg-m3-surface") + '">' +
-            '<input type="checkbox" class="mt-0.5 premise-check accent-[#006A4E]" value="' + escapeHtml(item.id) + '"' + (checked ? " checked" : "") + ">" +
-            '<span><strong class="font-mono">' + escapeHtml(item.id) + "</strong> · " + escapeHtml(item.label) + "</span>" +
-          "</label>"
-        );
-      }).join("");
-
-      modalRoot.innerHTML =
-        '<div class="bg-white border border-m3-outline rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col m3-elev-3 fade-in">' +
-          '<div class="px-6 py-4 border-b border-m3-outline flex items-center justify-between">' +
-            '<h2 class="text-base font-bold text-m3-onSurface">' + (isEdit ? "Edit Aturan " + escapeHtml(existingRule.id_rule) : "Tambah Aturan Baru") + "</h2>" +
-            '<button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full hover:bg-m3-surfaceContainer text-m3-onSurfaceVar flex items-center justify-center text-lg leading-none">×</button>' +
-          "</div>" +
-          '<form id="ruleForm" class="p-6 space-y-3.5 overflow-y-auto">' +
-            '<div id="ruleFormErrors" class="hidden rounded-xl bg-m3-errorContainer p-3 text-xs text-m3-onErrorContainer space-y-1"></div>' +
-            '<div class="grid sm:grid-cols-3 gap-3">' +
-              "<div>" +
-                '<label class="block text-[11px] font-bold text-m3-onSurfaceVar mb-1">ID Aturan</label>' +
-                '<input id="inputRuleId" type="text" value="' + escapeHtml(draft.id_rule) + '" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-m3-outline focus:outline-none focus:border-m3-primary" required>' +
-              "</div>" +
-              "<div>" +
-                '<label class="block text-[11px] font-bold text-m3-onSurfaceVar mb-1">Tipe Hasil</label>' +
-                '<select id="inputRuleType" class="w-full px-3 py-2 text-xs rounded-xl border border-m3-outline focus:outline-none focus:border-m3-primary">' +
-                  '<option value="antara"' + (draft.tipe_hasil === "antara" ? " selected" : "") + ">antara (Tahap 1)</option>" +
-                  '<option value="akhir"' + (draft.tipe_hasil === "akhir" ? " selected" : "") + ">akhir (Tahap 2)</option>" +
-                "</select>" +
-              "</div>" +
-              "<div>" +
-                '<label class="block text-[11px] font-bold text-m3-onSurfaceVar mb-1">CF Pakar (0.05–1.00)</label>' +
-                '<input id="inputRuleCf" type="number" step="0.05" min="0.05" max="1" value="' + draft.cf_pakar + '" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-m3-outline focus:outline-none focus:border-m3-primary" required>' +
-              "</div>" +
-            "</div>" +
-
-            "<div>" +
-              '<label class="block text-[11px] font-bold text-m3-onSurfaceVar mb-1">Target (THEN)</label>' +
-              '<select id="inputRuleTarget" class="w-full px-3 py-2 text-xs rounded-xl border border-m3-outline focus:outline-none focus:border-m3-primary">' +
-                targetOptions +
-              "</select>" +
-            "</div>" +
-
-            "<div>" +
-              '<label class="block text-[11px] font-bold text-m3-onSurfaceVar mb-1">Premis AND (IF)</label>' +
-              '<div class="grid sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto p-0.5">' +
-                premiseChecks +
-              "</div>" +
-            "</div>" +
-
-            "<div>" +
-              '<label class="block text-[11px] font-bold text-m3-onSurfaceVar mb-1">Sumber Referensi (Wajib)</label>' +
-              '<input id="inputRuleSource" type="text" value="' + escapeHtml(draft.sumber) + '" placeholder="OWASP Top 10:2021 (A03: Injection)" class="w-full px-3 py-2 text-xs rounded-xl border border-m3-outline focus:outline-none focus:border-m3-primary" required>' +
-            "</div>" +
-
-            "<div>" +
-              '<label class="block text-[11px] font-bold text-m3-onSurfaceVar mb-1">Penjelasan</label>' +
-              '<textarea id="inputRuleDesc" rows="2" placeholder="Alasan premis menghasilkan kesimpulan..." class="w-full px-3 py-2 text-xs rounded-xl border border-m3-outline focus:outline-none focus:border-m3-primary" required>' + escapeHtml(draft.penjelasan) + "</textarea>" +
-            "</div>" +
-
-            '<div class="flex items-center justify-end gap-2 pt-2 border-t border-m3-outline/60">' +
-              '<button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold text-m3-primary hover:bg-m3-surfaceContainer">Batal</button>' +
-              '<button type="submit" class="px-5 py-2 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-white text-xs font-semibold m3-elev-1">Simpan</button>' +
-            "</div>" +
-          "</form>" +
-        "</div>";
-
-      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-      document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
-
-      document.getElementById("inputRuleType").addEventListener("change", function (e) {
-        draft.id_rule = document.getElementById("inputRuleId").value.trim();
-        draft.cf_pakar = Number(document.getElementById("inputRuleCf").value);
-        draft.sumber = document.getElementById("inputRuleSource").value;
-        draft.penjelasan = document.getElementById("inputRuleDesc").value;
-        draft.tipe_hasil = e.target.value;
-        draft.hasil_then = draft.tipe_hasil === "antara"
-          ? state.kb.kesimpulan_antara[0].id
-          : state.kb.kesimpulan_akhir[0].id;
-        draft.premis_if = draft.premis_if.filter(function (p) {
-          if (draft.tipe_hasil === "antara") {
-            return state.kb.fakta.some(function (f) { return f.id_fakta === p; });
-          }
-          return true;
-        });
-        renderModalContent();
-      });
-
-      modalRoot.querySelectorAll(".premise-check").forEach(function (chk) {
-        chk.addEventListener("change", function () {
-          const val = chk.value;
-          if (chk.checked && !draft.premis_if.includes(val)) {
-            draft.premis_if.push(val);
-          } else if (!chk.checked) {
-            draft.premis_if = draft.premis_if.filter(function (item) { return item !== val; });
-          }
-          chk.parentElement.className = "flex items-start gap-2 p-2 rounded-xl border text-xs cursor-pointer transition-colors " +
-            (chk.checked ? "bg-m3-primaryContainer/50 border-m3-primary text-m3-onPrimaryContainer" : "bg-white border-m3-outline text-m3-onSurface hover:bg-m3-surface");
-        });
-      });
-
-      document.getElementById("ruleForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        const newRule = {
-          id_rule: document.getElementById("inputRuleId").value.trim().toUpperCase(),
-          premis_if: draft.premis_if.slice(),
-          hasil_then: document.getElementById("inputRuleTarget").value,
-          tipe_hasil: document.getElementById("inputRuleType").value,
-          cf_pakar: Number(document.getElementById("inputRuleCf").value),
-          sumber: document.getElementById("inputRuleSource").value.trim(),
-          penjelasan: document.getElementById("inputRuleDesc").value.trim()
-        };
-
-        const candidateKb = KBStore.deepClone(state.kb);
-        if (isEdit) {
-          const idx = candidateKb.aturan.findIndex(function (r) {
-            return r.id_rule === existingRule.id_rule;
-          });
-          candidateKb.aturan[idx] = newRule;
-        } else {
-          candidateKb.aturan.push(newRule);
-        }
-
-        const errors = ExpertEngine.validateKnowledgeBase(candidateKb);
-        if (errors.length > 0) {
-          const errBox = document.getElementById("ruleFormErrors");
-          errBox.classList.remove("hidden");
-          errBox.innerHTML = errors.map(function (err) {
-            return "<div>• " + escapeHtml(err) + "</div>";
-          }).join("");
-          return;
-        }
-
-        state.kb = candidateKb;
-        KBStore.saveCustomKB(state.kb);
-        if (state.result) {
-          state.result = ExpertEngine.runForwardChaining(state.kb, state.answers);
-        }
-        closeModal();
-        showToast(isEdit ? "Aturan " + newRule.id_rule + " diperbarui." : "Aturan " + newRule.id_rule + " ditambahkan.", "success");
-      });
-    }
-
-    modalRoot.classList.remove("hidden");
-    renderModalContent();
-  }
-
-  function closeModal() {
-    modalRoot.classList.add("hidden");
-    modalRoot.innerHTML = "";
-  }
-
   function runAndShowResult() {
     state.result = ExpertEngine.runForwardChaining(state.kb, state.answers);
     state.resultTab = "risks";
@@ -1308,7 +1115,7 @@
     const manualBtn = document.getElementById("manualLoadKbBtn");
     if (manualBtn) {
       manualBtn.addEventListener("click", function () {
-        importKbInput.click();
+        fallbackKbInput.click();
       });
     }
 
@@ -1546,67 +1353,11 @@
       });
     }
 
-    const addRuleBtn = document.getElementById("addRuleBtn");
-    if (addRuleBtn) {
-      addRuleBtn.addEventListener("click", function () {
-        openRuleModal(null);
-      });
-    }
-
-    appRoot.querySelectorAll("[data-edit-rule]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const rid = btn.getAttribute("data-edit-rule");
-        const rule = state.kb.aturan.find(function (r) { return r.id_rule === rid; });
-        if (rule) {
-          openRuleModal(rule);
-        }
-      });
-    });
-
-    appRoot.querySelectorAll("[data-delete-rule]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const rid = btn.getAttribute("data-delete-rule");
-        if (!window.confirm("Hapus aturan " + rid + "?")) {
-          return;
-        }
-        const candidateKb = KBStore.deepClone(state.kb);
-        candidateKb.aturan = candidateKb.aturan.filter(function (r) { return r.id_rule !== rid; });
-        state.kb = candidateKb;
-        KBStore.saveCustomKB(state.kb);
-        if (state.result) {
-          state.result = ExpertEngine.runForwardChaining(state.kb, state.answers);
-        }
-        showToast("Aturan " + rid + " dihapus.", "info");
-      });
-    });
-
     const exportKbBtn = document.getElementById("exportKbBtn");
     if (exportKbBtn) {
       exportKbBtn.addEventListener("click", function () {
         KBStore.exportKBFile(state.kb);
-        showToast("knowledge_base.json diekspor.", "success");
-      });
-    }
-
-    const triggerImportKbBtn = document.getElementById("triggerImportKbBtn");
-    if (triggerImportKbBtn) {
-      triggerImportKbBtn.addEventListener("click", function () {
-        importKbInput.click();
-      });
-    }
-
-    const resetKbBtn = document.getElementById("resetKbBtn");
-    if (resetKbBtn) {
-      resetKbBtn.addEventListener("click", function () {
-        if (!window.confirm("Reset basis pengetahuan ke default?")) {
-          return;
-        }
-        KBStore.clearCustomKB();
-        state.kb = KBStore.deepClone(state.defaultKb);
-        if (state.result) {
-          state.result = ExpertEngine.runForwardChaining(state.kb, state.answers);
-        }
-        showToast("Basis pengetahuan dikembalikan ke default.", "success");
+        showToast("knowledge_base.json diunduh.", "success");
       });
     }
   }
@@ -1653,13 +1404,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  modalRoot.addEventListener("click", function (e) {
-    if (e.target === modalRoot) {
-      closeModal();
-    }
-  });
-
-  importKbInput.addEventListener("change", function (e) {
+  fallbackKbInput.addEventListener("change", function (e) {
     const file = e.target.files && e.target.files[0];
     if (!file) {
       return;
@@ -1674,10 +1419,6 @@
           return;
         }
         state.kb = parsed;
-        if (!state.defaultKb) {
-          state.defaultKb = KBStore.deepClone(parsed);
-        }
-        KBStore.saveCustomKB(parsed);
         state.loadError = null;
         initAnswers();
         showToast("Basis pengetahuan dimuat.", "success");
@@ -1686,28 +1427,16 @@
       }
     };
     reader.readAsText(file);
-    importKbInput.value = "";
+    fallbackKbInput.value = "";
   });
 
   async function bootstrap() {
     try {
-      const fetched = await KBStore.fetchDefaultKB();
-      state.defaultKb = fetched;
-      const custom = KBStore.loadCustomKB();
-      state.kb = custom ? custom : KBStore.deepClone(fetched);
+      state.kb = await KBStore.fetchDefaultKB();
       state.loadError = null;
       initAnswers();
       render();
     } catch (error) {
-      const custom = KBStore.loadCustomKB();
-      if (custom) {
-        state.kb = custom;
-        state.defaultKb = KBStore.deepClone(custom);
-        state.loadError = null;
-        initAnswers();
-        render();
-        return;
-      }
       state.kb = null;
       state.loadError = error.message || "Gagal memuat data/knowledge_base.json.";
       render();

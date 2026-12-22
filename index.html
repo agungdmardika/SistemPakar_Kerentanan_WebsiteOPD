@@ -61,9 +61,8 @@
         <button data-nav="screening" type="button" class="nav-btn px-4 py-2 text-xs font-semibold rounded-full transition-colors">
           Skrining
         </button>
-        <button data-nav="kb" type="button" class="nav-btn px-4 py-2 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5">
-          <span>Aturan</span>
-          <span id="kbCustomDot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+        <button data-nav="kb" type="button" class="nav-btn px-4 py-2 text-xs font-semibold rounded-full transition-colors">
+          Aturan
         </button>
         <button data-nav="about" type="button" class="nav-btn px-4 py-2 text-xs font-semibold rounded-full transition-colors">
           Metode
@@ -81,9 +80,7 @@
     </div>
   </footer>
 
-  <div id="modalRoot" class="hidden fixed inset-0 z-50 bg-[#191c1a]/45 backdrop-blur-[2px] flex items-center justify-center p-4"></div>
-
-  <input id="importKbInput" type="file" accept=".json,application/json" class="hidden">
+  <input id="fallbackKbInput" type="file" accept=".json,application/json" class="hidden">
 
   <script defer src="js/engine.js"></script>
   <script defer src="js/kb-store.js"></script>

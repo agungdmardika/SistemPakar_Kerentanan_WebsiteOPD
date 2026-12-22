@@ -16,7 +16,7 @@ Aplikasi web sistem pakar berbasis aturan (*Rule-Based Expert System*) untuk skr
 - **Fasilitas Penjelasan `WHY` & `HOW`:**
   - `WHY`: Menampilkan alasan setiap pertanyaan beserta daftar aturan yang bergantung pada fakta tersebut.
   - `HOW`: Menampilkan urutan aturan terpanggil, perhitungan CF premis/aturan/kombinasi, penjelasan aturan, dan sumber OWASP.
-- **Manajemen Basis Pengetahuan:** Menu untuk melihat, menambah, mengubah, menghapus, mengekspor, mengimpor, dan mereset aturan dengan validasi otomatis (termasuk deteksi siklus/DAG) tanpa mengubah kode program.
+- **Referensi Basis Pengetahuan Terkunci (Hanya-Baca):** Menu penjelajah untuk mencari dan memfilter 20 aturan paten OWASP, 16 fakta, dan 9 kesimpulan beserta fitur unduh JSON tanpa risiko perubahan aturan secara tidak sengaja.
 
 ---
 
