@@ -11,7 +11,7 @@ Aplikasi web sistem pakar berbasis aturan (*Rule-Based Expert System*) untuk skr
 - **Basis Pengetahuan Terpisah (JSON Dinamis):** Seluruh 16 fakta (`F01`–`F16`), 4 kesimpulan antara (`A01`–`A04`), 5 kesimpulan akhir (`K01`–`K05`), dan 20 aturan `IF–THEN` (`R01`–`R20`) dimuat secara dinamis dari [`data/knowledge_base.json`](data/knowledge_base.json) tanpa aturan *hardcoded* `if-else`.
 - **Layered Forward Chaining (Multi-Step):** Menjalankan aturan lapisan `antara` (`A01`–`A04`) hingga tuntas terlebih dahulu, lalu lapisan `akhir` (`K01`–`K05`).
 - **Strategi Resolusi Konflik:** Prioritas berjenjang: *Layer* (`antara` → `akhir`) → *Specificity* (jumlah premis terbanyak) → *Highest `cf_pakar`* → urutan `id_rule`.
-- **Certainty Factor (CF):** Mendukung skala keyakinan 4-level (`0.0`, `0.4`, `0.7`, `1.0`) maupun mode biner (`Ya / Tidak`) tanpa mengubah file JSON.
+- **Certainty Factor (CF):** Menggunakan skala tingkat keyakinan 4 tingkat (`Tidak`, `Kurang Yakin`, `Yakin`, `Sangat Yakin` — `0.0`, `0.4`, `0.7`, `1.0`) untuk menangkap ketidakpastian pengamatan.
 - **Antarmuka Adaptif 2-Role:** Mode **Developer** (terminologi teknis OWASP & mitigasi kode/server) dan Mode **Non-Developer** (bahasa operasional sehari-hari tanpa opsi *"Tidak Tahu"*).
 - **Fasilitas Penjelasan `WHY` & `HOW`:**
   - `WHY`: Menampilkan alasan setiap pertanyaan beserta daftar aturan yang bergantung pada fakta tersebut.
